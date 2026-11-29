@@ -1,0 +1,18 @@
+# LOST project instructions
+- Build LOST as an immersive, real-time 3D first-person psychological narrative adventure for the browser.
+- Stack: React, Vite, TypeScript, Three.js, React Three Fiber, React Three Drei, Howler.js, and localStorage.
+- Keep gameplay quiet and story-led: no combat, enemies, scores, or boss fights.
+- Build environments from modular components; keep geometry swappable for GLTF/GLB models and textures.
+- Register inspectable world objects through the reusable interaction system; save clue discovery through versioned localStorage keys.
+- Start Howler audio only from a user gesture; prefer original generated audio when no licensed assets are supplied.
+- Use pointer lock for first-person look, with a clear Escape-to-pause path and keyboard controls.
+- Store progress under versioned localStorage keys and handle missing saves safely.
+- Preserve keyboard accessibility and clear controls and menu navigation.
+- Run npm run build after changes when dependencies are available.
+- Do not commit or push unless the project owner explicitly asks.
+- Keep narrative save parsing and puzzle validation pure in `src/game/narrativeState.ts`; cover them with the focused `npm test` suite.
+- Reuse the shared `Movement`, interaction registry, audio helpers, and `SceneTransition` for new chapters. Keep chapter-specific geometry and objects in chapter scene modules.
+- House chapter progress uses `lost-progress-v1`; preserve the legacy Station journal and scene key when changing save behavior.
+- Persist scene, room checkpoint, player position, discovered clue IDs, puzzle completion, and stillness memories so Continue can restore safely.
+- Start audio only after a user gesture, and include subtitles for meaningful spoken memories.
+- Run `npm test` and `npm run build` after narrative/save changes when dependencies are available.
