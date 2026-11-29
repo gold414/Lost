@@ -1,4 +1,24 @@
-﻿# LOST - Progress
+# LOST - Progress
+
+## Completed milestone - Milestone 6: The Final Room and endings
+
+- [x] Read project guidance, design/progress notes, README, Milestone 6 brief, and original LOST.pptx; verified `feature/domino-protocol` and started from a clean working tree
+- [x] Replace the Final Room placeholder with a lazy-loaded, walkable first-person childhood room built from procedural geometry and warm lighting
+- [x] Add the familiar door, bed, writing desk, music box, drawing/photo frames, shelves/books/toys, curtains, sunny window, mirror and concluding wall message
+- [x] Reuse first-person movement, collision, pointer lock, pause, interaction registry, StillnessTrigger, journal/save and Howler helpers
+- [x] Add four saved chapter-memory interactions using the Station journal plus House, City and Garden narrative progress
+- [x] Add five-second mirror stillness, child whisper and subtitle; require the fragmented route to perform an extra memory-restoration interaction
+- [x] Reveal the Little Wanderer's identity through the mirror and procedural child silhouette; preserve the original final wall message
+- [x] Add three persisted, equally valid emotional endings without changing Memory Ripple state
+- [x] Add ending screen, journey summary, Memory Journal, minimal credits, Main Menu and confirmation-gated New Journey
+- [x] Add optional local-only keepsake letter, download and delete controls; no remote transmission
+- [x] Add original procedural music-box ambience, room ambience, memory/whisper sounds and wooden footsteps; honor persistent audio preferences
+- [x] Guard invalid legacy Final Room checkpoints by restoring to the Garden; keep valid ending Continue in the Final Room
+- [x] Add focused narrative tests; update AGENTS, design and player-facing/judge walkthrough documentation
+- [x] `npm.cmd test` passed 16/16; `npm.cmd run build` passed (609 modules)
+- [ ] Complete a live browser walkthrough of both routes and all three endings
+
+Verification notes: the local browser opened successfully and New Game → Station opening → pause and the New Game reset confirmation rendered. Full Garden-to-Final Room interactions were not exercised in-browser. Both coherent/fragmented reveal gates, idempotence, three endings, save/Continue and legacy Final Room migration are covered by pure state tests. Production build retains the pre-existing Station chunk warning (about 1.07 MB minified / 303 KB gzip); the new Final Room chunk is about 25.8 KB / 7.8 KB gzip. Environment, objects, silhouette, textures and audio are procedural; no licensed assets were downloaded. No commit, push, merge, or deployment was performed.
 
 ## Current milestone - Milestone 5: The Forgotten Garden
 

@@ -1,8 +1,10 @@
-﻿## LOST â€” OUT OF BOUNDS
+# LOST — OUT OF BOUNDS
 
-An immersive first-person 3D psychological narrative adventure about finding what you never knew you lost. Explore the Station, the Abandoned House, and the Endless City. There is no combat or score; progress comes from observation, memories, and quiet choices.
+**A story about finding what you never knew you lost.**
 
-### Run locally
+LOST is a quiet, single-player first-person 3D narrative adventure about following the trail of a missing child. Explore five connected places, notice what changes, and let the memories come at their own pace. There is no combat, score, or boss fight.
+
+## Run locally
 
 ```bash
 npm install
@@ -16,55 +18,47 @@ npm test
 npm run build
 ```
 
-Progress is stored in the browser using versioned `localStorage`; use **New Game** to reset and **Continue** to restore the last chapter/checkpoint. Controls are WASD, mouse look (pointer lock), E to interact, J for the Memory Journal, M to mute, and Escape to pause/release the mouse. Audio starts after the player enters a chapter.
+## Controls
 
-## Challenge mechanism: PATH A â€” THE DOMINO PROTOCOL
+- WASD — move
+- Mouse — look (pointer lock)
+- E — interact
+- J — Memory Journal
+- M — mute/unmute
+- Escape — release mouse and pause
 
-**Mechanism: THE MEMORY RIPPLE.** Its core causal chain is:
+Audio begins after entering a chapter by user gesture. Volume and mute are saved locally. Chapter progress is stored in `lost-progress-v1`; Continue restores the last scene and checkpoint. Starting a New Game asks for confirmation before clearing progress, clues, and the optional keepsake from this browser.
 
-`Player activates the House music box â†’ memory stability is set â†’ collision-gated House route changes â†’ House/City puzzle requirements change â†’ a distinct memory history and route carry into Endless City and onward to the Forgotten Garden.`
+## Chapters
 
-The typed, centralized engine is `triggerMemoryRipple` in `src/game/narrativeState.ts`. One interaction has two persistent outcomes based on the memories already reconstructed. The outcome is idempotent, saved in `lost-progress-v1`, and migrates older saves safely.
+1. **The Station** — cold blue-grey rain, lanterns, an unsigned letter, a paper boat, changing graffiti, and a clock stopped at the player's local hour.
+2. **The Abandoned House** — a dusty golden family home, three photographs, an unfinished drawing, a shifting letter, a mirror, and a five-second stillness memory.
+3. **The Endless City** — concrete streets, rain, anonymous crowds, quiet spaces, and consequences carried forward from the House.
+4. **The Forgotten Garden** — the Memory Ripple shapes the walkable route and glass-memory order. Reconstruct the fragments and awaken the central tree.
+5. **The Final Room** — an intimate childhood room that brings the memories together and offers three personal, unranked emotional conclusions.
 
-### Interconnected systems
+Geometry, textures, ambience, footsteps, whispers, and the Final Room music-box motif are generated locally. There are no external asset downloads. Chapter scenes are lazy-loaded and their procedural environment components can be replaced by licensed GLTF/GLB assets later.
 
-1. **Narrative state:** earlier House clues and stillness determine coherent or fragmented memory stability.
-2. **Physical navigation:** the House's center exit or side door is actually collision-gated; the City opens either the familiar crossing or the quiet alley.
-3. **Puzzle rules:** coherent memory asks for chronological House photographs and the City landmark sequence. Fragmented memory relies on House stillness and investigation, then City stillness and quiet-alley clues.
-4. **Future progression:** the selected path, stability, clues, puzzle flags, and checkpoint persist across reloads and show distinct Garden placeholder text.
+## The Domino Protocol: The Memory Ripple
 
-### Domino Protocol mapping
+The House music-box decision is deterministic, idempotent, and saved in `lost-progress-v1`. Reconstructing the drawing, letter, paper boat, and stillness memory before activating it chooses the coherent path. An earlier activation chooses the fragmented path. The choice changes collision-gated routes and puzzle requirements in the House, City, and Garden. Both paths remain completable and converge at the memory tree and the Final Room. Final Room progress and the ending choice do not modify that original decision.
 
-- **At least three connected systems:** memory stability, House route collision, chapter puzzle requirements, and future City/Garden progression.
-- **One action, multiple consequences:** activating the music box updates stability, opens one physical House route, selects puzzle requirements, and fixes the downstream City route.
-- **Situation-dependent result:** activating after the drawing, letter, paper boat, and five-second stillness memory gives the coherent path. The chronological photo puzzle follows and is required to leave the House. Activating earlier locks the fragmented path.
-- **Future effects:** the saved path controls City landmarks, route barriers, puzzle, graffiti evolution, completion text, and the Garden's carried-memory line.
-- **Meaningful decision:** players can investigate and reconstruct memories before the music box, or activate it before they feel ready. Neither result is scored as morally better.
-- **Causal connection:** the City route and puzzle mirror the stability and pathway produced by the same House interaction.
+### Judge demonstration walkthrough — SPOILERS
 
-## Show both paths to judges
+**The following section reveals the final identity and the ending flow.**
 
-Start with **New Game** for each demo. The Station opening is unchanged; inspect its four clues and enter the House.
+Start a New Game and inspect all four Station clues before entering the House.
 
-**Coherent path:** in the House, find the paper boat, all three photos, drawing, and letter; inspect the mirror; sit quietly by the bedroom chair for five seconds; then interact with the small music box. The familiar doorway opens. Return to the living room, solve the chronological photo puzzle, collect any remaining clue, and use the exit. In the City, inspect the stopped clock, crossing, and boat; arrange them clock â†’ crossing â†’ boat at the route marker; cross the familiar center gate and reach the far exit.
+**Coherent route:** in the House, find the paper boat, all three photographs, drawing, and letter; inspect the mirror and stay still by the bedroom chair for five seconds; activate the music box after those memories. Solve the chronological photo puzzle and exit. In the City, find the clock, crossing, and boat; order them clock → crossing → boat and leave by the open familiar crossing. In the Garden, take the central stones, inspect the three glass fragments, order drawing → photograph → boat, activate the memory tree, and enter the open arch.
 
-**Fragmented path:** in the House, find the three photos to enter the bedroom, then activate the music box before solving the photo board or hearing the stillness memory. Inspect the drawing, letter, mirror, boat, and photos; remain still at the bedroom chair for five seconds. The side exit opens without requiring the chronological photo puzzle. In the City, find the boat and quiet street sign, stand still at the sign-side alcove for five seconds, use the quiet-route marker, cross through the right-hand alley, and reach the far exit.
+**Fragmented route:** in the House, enter the bedroom and activate the music box before reconstructing the earlier memories. Then gather the clues and stillness memory and leave by the side passage. In the City, follow the quiet alley, inspect the quiet sign and boat, and stay still at the sign-side alcove for five seconds before using the route marker. In the Garden, take the side path, read the pond inscription, remain still by the pond for five seconds, inspect the fragments, and order boat → drawing → photograph. Activate the memory tree and enter the open arch.
 
-## Milestone 5: The Forgotten Garden
+In the Final Room, interact with the folded letter, framed House memory, City clock, and Garden glass. Stand still beside the mirror for five seconds to hear the subtitled whisper. The coherent route can then interact with the mirror for the reveal. The fragmented route interacts with the mirror once to reconnect its memories, closes the brief note with E, and interacts again for the reveal. **The Little Wanderer is the Traveller's forgotten younger self.** Choose to carry the memories forward, make peace with the past, or stay a little longer. All three conclusions are valid and saved. Continue restores the ending screen.
 
-The Garden carries the same Memory Ripple path from the House through the City. The coherent path opens the central stone walk; the fragmented path opens the physically separate quiet walk. Three 3D glass fragments reveal a drawing, the recurring paper boat, and a family photograph. Collect all three and arrange them to connect their memories. The fragmented route also requires reading the pond inscription and remaining still by the pond for five seconds before the photograph clears. The coherent route uses the recalled House context and a different fragment order.
+## Keepsake privacy
 
-After solving the glass memory puzzle, interact with the central memory tree. The journal records the connected memory, the ambience and lighting warm, and the Final Room arch opens. E at the arch transitions to a Final Room placeholder; the complete final chapter and ending are not part of this milestone.
+The optional letter to the younger self is saved only in this browser under `lost-keepsake-v1`. It is never sent to a server. The player may skip it, download a plain-text copy, or delete the local copy from the keepsake screen.
 
-**Coherent Garden demo:** finish the coherent House/City route above. Enter the Garden, follow the central stones, inspect the three glass fragments, arrange drawing → photograph → boat, activate the memory tree, then use the opened Final Room doorway.
+## Development status
 
-**Fragmented Garden demo:** finish the fragmented House/City route above. Enter the Garden, follow the right quiet route, examine the pond inscription, stop by the pond until the whisper is heard, then inspect the now-clear photograph and the other fragments. Arrange boat → drawing → photograph, activate the memory tree, and use the Final Room doorway.
-
-Garden fragments, clues, stillness, puzzle state, tree activation, Ripple path, and player checkpoint are stored in `lost-progress-v1`. `lost-audio-v1` preserves mute and volume across chapters. Garden shapes and ambience are procedural; there are no external assets or asset downloads.
-
-For a clean second run, select **New Game**; it clears the game save and clue journals. A previous City placeholder save without a recorded path migrates to the coherent route so Continue remains playable.
-
-## Development notes
-
-The special mechanism work began after the official 3:00 PM reveal. Procedural Three.js geometry/materials and synthesized Howler audio are used; no external asset licenses or downloads are required. `LOST.pptx` is the preserved source brief and should remain local/uncommitted.
-
+The original `LOST.pptx` is preserved as the narrative reference and is not to be committed. Save parsing and puzzle validation remain pure in `src/game/narrativeState.ts`, covered by `npm test`. No commit, push, merge, or deployment is performed without owner approval.

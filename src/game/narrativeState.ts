@@ -5,6 +5,7 @@ export type PhotoId = 'summer-1998' | 'birthday-2000' | 'summer-2001'
 export type MemoryPath = 'unresolved' | 'coherent' | 'fragmented'
 export type CityPuzzlePath = 'landmarks' | 'stillness'
 export type GardenFragmentId = 'garden-drawing' | 'garden-boat' | 'garden-photo'
+export type EndingChoice = 'carry-forward' | 'make-peace' | 'stay-longer'
 export interface GameProgress {
   version: 1
   scene: SceneId
@@ -23,11 +24,16 @@ export interface GameProgress {
   gardenStillnessHeard: boolean
   gardenMemoriesSolved: boolean
   gardenTreeAwakened: boolean
+  finalMemories: string[]
+  finalStillnessHeard: boolean
+  finalMemoryRestored: boolean
+  finalRevealed: boolean
+  endingChoice: EndingChoice | null
 }
 export const PHOTO_CHRONOLOGY: readonly PhotoId[] = ['summer-1998', 'birthday-2000', 'summer-2001']
 const validScenes: SceneId[] = ['station', 'house', 'city', 'garden', 'final-room']
 const validRooms: HouseRoom[] = ['entrance-hall', 'living-room', 'childhood-bedroom', 'exit-doorway']
-const initial: GameProgress = { version: 1, scene: 'station', room: 'entrance-hall', houseClues: [], photosSolved: false, stillnessHeard: false, position: [0, 1.68, 13], memoryPath:'unresolved', memoryStability:50, cityClues:[], cityStillnessHeard:false, cityPuzzleSolved:false, gardenClues:[], gardenFragments:[], gardenStillnessHeard:false, gardenMemoriesSolved:false, gardenTreeAwakened:false }
+const initial: GameProgress = { version: 1, scene: 'station', room: 'entrance-hall', houseClues: [], photosSolved: false, stillnessHeard: false, position: [0, 1.68, 13], memoryPath:'unresolved', memoryStability:50, cityClues:[], cityStillnessHeard:false, cityPuzzleSolved:false, gardenClues:[], gardenFragments:[], gardenStillnessHeard:false, gardenMemoriesSolved:false, gardenTreeAwakened:false, finalMemories:[], finalStillnessHeard:false, finalMemoryRestored:false, finalRevealed:false, endingChoice:null }
 export type StoragePort = Pick<Storage, 'getItem' | 'setItem'>
 
 export function decodeProgress(raw: string | null): GameProgress {
@@ -54,6 +60,11 @@ export function decodeProgress(raw: string | null): GameProgress {
       gardenStillnessHeard: parsed.gardenStillnessHeard===true,
       gardenMemoriesSolved: parsed.gardenMemoriesSolved===true,
       gardenTreeAwakened: parsed.gardenTreeAwakened===true,
+      finalMemories: Array.isArray(parsed.finalMemories)?[...new Set(parsed.finalMemories.filter((item):item is string=>['station','house','city','garden'].includes(item)))]:[],
+      finalStillnessHeard: parsed.finalStillnessHeard===true,
+      finalMemoryRestored: parsed.finalMemoryRestored===true,
+      finalRevealed: parsed.finalRevealed===true,
+      endingChoice: ['carry-forward','make-peace','stay-longer'].includes(parsed.endingChoice as string)?parsed.endingChoice as EndingChoice:null,
     }
   } catch { return { ...initial, houseClues: [], position: [...initial.position] } }
 }
@@ -79,12 +90,14 @@ export function canSolvePhotoTimeline(discovered: readonly string[], order: read
 }
 
 export function continueScene(progress: GameProgress, legacyScene: string | null): SceneId {
-  if (progress.scene !== 'station') return progress.scene
-  if (legacyScene === 'abandoned-house') return 'house'
-  if (legacyScene === 'endless-city') return 'city'
-  if (legacyScene === 'forgotten-garden') return 'garden'
-  if (legacyScene === 'final-room') return 'final-room'
-  return 'station'
+  let target: SceneId = progress.scene
+  if (progress.scene === 'station') {
+    if (legacyScene === 'abandoned-house') target = 'house'
+    else if (legacyScene === 'endless-city') target = 'city'
+    else if (legacyScene === 'forgotten-garden') target = 'garden'
+    else if (legacyScene === 'final-room') target = 'final-room'
+  }
+  return target === 'final-room' && !canEnterFinalRoom(progress) ? 'garden' : target
 }
 
 export interface MemoryRippleResult {
@@ -151,3 +164,26 @@ export function activateGardenTree(progress:GameProgress):{progress:GameProgress
   return{progress:{...progress,gardenTreeAwakened:true,gardenClues:progress.gardenClues.includes('garden-memory-tree')?progress.gardenClues:[...progress.gardenClues,'garden-memory-tree']},changed:true}
 }
 export function canEnterFinalRoom(progress:GameProgress):boolean{return progress.gardenMemoriesSolved&&progress.gardenTreeAwakened}
+
+export const FINAL_MEMORY_IDS = ['station','house','city','garden'] as const
+export function discoverFinalMemory(progress:GameProgress,id:string):GameProgress {
+  if(!FINAL_MEMORY_IDS.includes(id as typeof FINAL_MEMORY_IDS[number])||progress.finalMemories.includes(id))return progress
+  return {...progress,finalMemories:[...progress.finalMemories,id]}
+}
+export function canRestoreFinalMemory(progress:GameProgress):boolean {
+  return progress.memoryPath==='fragmented'&&FINAL_MEMORY_IDS.every(id=>progress.finalMemories.includes(id))&&progress.finalStillnessHeard
+}
+export function canRevealIdentity(progress:GameProgress):boolean {
+  return FINAL_MEMORY_IDS.every(id=>progress.finalMemories.includes(id))&&(progress.memoryPath!=='fragmented'||progress.finalMemoryRestored)&&progress.finalStillnessHeard
+}
+export function revealIdentity(progress:GameProgress):{progress:GameProgress;changed:boolean} {
+  if(!canRevealIdentity(progress)||progress.finalRevealed)return{progress,changed:false}
+  return{progress:{...progress,finalRevealed:true},changed:true}
+}
+export function chooseEnding(progress:GameProgress,choice:EndingChoice):{progress:GameProgress;changed:boolean} {
+  if(!progress.finalRevealed||progress.endingChoice)return{progress,changed:false}
+  return{progress:{...progress,endingChoice:choice},changed:true}
+}
+export function endingText(choice:EndingChoice):string {
+  return choice==='carry-forward'?'I will carry the small voice with me. It was never asking me to turn back.':choice==='make-peace'?'I can let the past be whole without asking it to happen again.':'There is no hurry in this room. I can stay until the quiet feels like mine.'
+}
