@@ -50,6 +50,18 @@ Start with **New Game** for each demo. The Station opening is unchanged; inspect
 
 **Fragmented path:** in the House, find the three photos to enter the bedroom, then activate the music box before solving the photo board or hearing the stillness memory. Inspect the drawing, letter, mirror, boat, and photos; remain still at the bedroom chair for five seconds. The side exit opens without requiring the chronological photo puzzle. In the City, find the boat and quiet street sign, stand still at the sign-side alcove for five seconds, use the quiet-route marker, cross through the right-hand alley, and reach the far exit.
 
+## Milestone 5: The Forgotten Garden
+
+The Garden carries the same Memory Ripple path from the House through the City. The coherent path opens the central stone walk; the fragmented path opens the physically separate quiet walk. Three 3D glass fragments reveal a drawing, the recurring paper boat, and a family photograph. Collect all three and arrange them to connect their memories. The fragmented route also requires reading the pond inscription and remaining still by the pond for five seconds before the photograph clears. The coherent route uses the recalled House context and a different fragment order.
+
+After solving the glass memory puzzle, interact with the central memory tree. The journal records the connected memory, the ambience and lighting warm, and the Final Room arch opens. E at the arch transitions to a Final Room placeholder; the complete final chapter and ending are not part of this milestone.
+
+**Coherent Garden demo:** finish the coherent House/City route above. Enter the Garden, follow the central stones, inspect the three glass fragments, arrange drawing → photograph → boat, activate the memory tree, then use the opened Final Room doorway.
+
+**Fragmented Garden demo:** finish the fragmented House/City route above. Enter the Garden, follow the right quiet route, examine the pond inscription, stop by the pond until the whisper is heard, then inspect the now-clear photograph and the other fragments. Arrange boat → drawing → photograph, activate the memory tree, and use the Final Room doorway.
+
+Garden fragments, clues, stillness, puzzle state, tree activation, Ripple path, and player checkpoint are stored in `lost-progress-v1`. `lost-audio-v1` preserves mute and volume across chapters. Garden shapes and ambience are procedural; there are no external assets or asset downloads.
+
 For a clean second run, select **New Game**; it clears the game save and clue journals. A previous City placeholder save without a recorded path migrates to the coherent route so Continue remains playable.
 
 ## Development notes

@@ -13,14 +13,14 @@ The opening asks the player to find a child last seen at the Station. A paper bo
 1. **The Station:** cold blue-grey rain and warm lamps. The unsigned letter, paper boat, "Someone is waiting" graffiti, and clock stopped at the player's local hour open the route to the House.
 2. **The Abandoned House:** a dusty golden afternoon across the hall, living room, and childhood bedroom. Three dated photos form a chronological puzzle; a five-second stillness reveals a whisper. The small music box is the central memory interaction. An early activation leaves the memory fragmented; investigating prior clues and stillness before activation lets it settle coherently.
 3. **The Endless City:** cold concrete streets, wet reflections, moving anonymous silhouettes, lamps, empty benches, and a quiet alley. The House outcome changes the City route, clue set, and puzzle. The wall message evolves to "You were waiting" after the City route is reconstructed.
-4. **The Forgotten Garden:** currently a narrative transition placeholder that reflects the carried memory path.
-5. **The Final Room:** planned emotional reveal and keepsake letter; not implemented yet.
+4. **The Forgotten Garden:** a sage-green, lavender, and dusty-gold return to a remembered place. The saved coherent/fragmented Memory Ripple path changes the collision-gated familiar or quiet route and the glass-fragment reconstruction requirements. A five-second pond stillness helps recover the missing photo memory on the fragmented route. The connected memories open the central tree, warm the garden, and unlock the Final Room placeholder.
+5. **The Final Room:** currently a gated placeholder. The full emotional reveal and keepsake letter remain unimplemented.
 
 ## The Memory Ripple / Domino Protocol
 
-`Music-box interaction -> stability state -> collision-gated physical route -> path-specific puzzle rules -> saved City route/history -> carried Garden state.`
+`Music-box interaction -> stability state -> collision-gated House route -> House and City puzzle rules -> persistent City history -> collision-gated Garden route and glass puzzle -> memory tree -> Final Room unlock.`
 
-The coherent route is chosen only after the House drawing, letter, boat, and stillness memory are found. It opens the familiar House passage; the chronological photo puzzle follows and remains necessary to leave the House. It leads to the City clock/crossing/boat landmark sequence. The fragmented route is chosen by earlier activation; it opens the House side passage and makes investigation plus stillness the House challenge, then the City quiet-sign/boat/stillness challenge through the separate alley. Both paths converge at the Garden transition, remain completable, and have no moral ranking. The choice is persisted and duplicate activation cannot replace it.
+The coherent route is chosen only after the House drawing, letter, boat, and stillness memory are found. It opens the familiar House passage; the chronological photo puzzle follows and remains necessary to leave the House. It leads to the City clock/crossing/boat landmark sequence, then the Garden's familiar stone path and drawing/photo/boat memory order. The fragmented route is chosen by earlier activation; it opens the House side passage and makes investigation plus stillness the House challenge, then the City quiet-sign/boat/stillness challenge through the separate alley, and finally the Garden's side path, pond clue/stillness requirement, and boat/drawing/photo order. Both paths remain completable, converge at the memory tree, and have no moral ranking. The choice is persisted and duplicate activation cannot replace it.
 
 ## Controls and implementation
 

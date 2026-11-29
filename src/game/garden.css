@@ -1,0 +1,41 @@
+@import './station.css';
+
+.garden-screen{background:#a8ae99;color:#e9e5d2}
+.garden-title{position:absolute;top:23px;right:28px;text-align:right;color:#f2ead3;text-shadow:0 1px 8px #27312b;font:10px 'DM Mono',monospace;letter-spacing:.15em;pointer-events:none}
+.garden-title small{display:block;margin-top:5px;color:#e0dcc8;font-size:8px;letter-spacing:.18em}
+.garden-screen .station-bottom{background:#252b25a8;border-color:#e2e5d333}
+.garden-screen .reticle{color:#f0e4bf;text-shadow:0 0 10px #243226}
+.garden-screen .pause-card{background:#252b25dc;border-color:#e3ddc438}
+.garden-screen .pause-card .eyebrow{color:#c5bea0}
+.garden-screen .pause-card h2{color:#ede6d3}
+.garden-screen .pause-card p:not(.eyebrow){color:#d2d1c1}
+.garden-screen .mute-chip{color:#ddd9c8}
+.garden-screen .letter-card{background:#e4e0ce;color:#363932;box-shadow:0 20px 80px #17231966}
+.garden-screen .letter-card .eyebrow{color:#7e8170}
+.garden-screen .letter-card h2{color:#41443a}
+.garden-screen .letter-card p:not(.eyebrow){color:#55594d}
+.garden-screen .letter-card small{color:#7b7d70}
+.garden-puzzle-overlay{position:absolute;z-index:8;inset:0;display:grid;place-items:center;padding:16px;background:#20291fe6;backdrop-filter:blur(7px)}
+.garden-puzzle-card{width:min(690px,calc(100vw - 30px));max-height:90svh;overflow:auto;padding:clamp(23px,4.5vw,42px);background:#e3dfcd;color:#34382f;box-shadow:0 24px 90px #111a12aa}
+.garden-puzzle-card>.eyebrow{margin:0 0 9px;color:#818270;font:10px 'DM Mono',monospace;letter-spacing:.17em}
+.garden-puzzle-card h2{margin:0 0 12px;font:400 clamp(26px,4vw,39px)/1.18 'Playfair Display',Georgia,serif}
+.garden-puzzle-card>p:not(.eyebrow){color:#606353;font:14px/1.65 'DM Sans',sans-serif}
+.garden-puzzle-card ol{list-style:none;padding:0;margin:19px 0}
+.garden-puzzle-card li{display:grid;grid-template-columns:74px minmax(0,1fr) 64px;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid #74745e40}
+.glass-thumb{height:52px;border:1px solid #bcc0ae;background:linear-gradient(145deg,#c3d2ca88,#f5e6c088 45%,#9695aa88);clip-path:polygon(50% 0,100% 37%,74% 100%,22% 90%,0 32%);box-shadow:0 0 14px #d5c49755}
+.garden-puzzle-card li b{display:block;color:#484a3e;font:500 15px 'Playfair Display',Georgia,serif}
+.garden-puzzle-card li small{display:block;margin-top:5px;color:#878572;font:9px 'DM Mono',monospace;letter-spacing:.1em}
+.garden-order-buttons{display:grid;gap:5px}
+.garden-order-buttons button{width:29px;height:29px;border:1px solid #8b8b7770;background:#f0eddd;color:#45483d;font:16px Georgia,serif;cursor:pointer}
+.garden-order-buttons button:disabled{opacity:.35;cursor:default}
+.garden-puzzle-card footer{display:flex;justify-content:flex-end;gap:10px;margin:15px 0 0}
+.garden-puzzle-card footer button{min-width:160px}
+.garden-feedback{padding:10px 12px;background:#67714d16;border-left:2px solid #88906b;color:#626548;font:12px/1.5 'DM Sans',sans-serif}
+.garden-next{position:absolute;z-index:9;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:10vw;background:linear-gradient(110deg,#273024ec,#46503bbd 62%,#80765c88);color:#f0ead8}
+.garden-next .eyebrow{color:#d7c9a0;font:10px 'DM Mono',monospace;letter-spacing:.18em}
+.garden-next h2{max-width:720px;margin:5px 0 16px;font:400 clamp(35px,6vw,66px)/1.16 'Playfair Display',Georgia,serif}
+.garden-next p{max-width:600px;color:#e2dfd1;font:300 16px/1.8 'DM Sans',sans-serif}
+.garden-next small{margin:13px 0 24px;color:#cdc8b4;font:9px 'DM Mono',monospace;letter-spacing:.1em}
+.garden-next .primary-button{min-width:225px}
+.garden-whisper{bottom:74px}
+@media(max-width:600px){.garden-title{top:13px;right:14px;font-size:8px}.garden-puzzle-card li{grid-template-columns:56px minmax(0,1fr) 52px;gap:10px}.glass-thumb{height:43px}.garden-puzzle-card li b{font-size:13px}.garden-puzzle-card footer button{min-width:0;flex:1}.garden-whisper{bottom:62px}.garden-next{padding:9vw}}

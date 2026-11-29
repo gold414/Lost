@@ -18,4 +18,4 @@
 - Run `npm test` and `npm run build` after narrative/save changes when dependencies are available.
 - The Domino Protocol Memory Ripple must stay deterministic and idempotent in `src/game/narrativeState.ts`; test both branches and save migration with `npm test`.
 - A consequence path must change actual `MovementGate` accessibility and puzzle conditions in both House and City; never implement path variation as presentation alone.
-- Preserve a completable route for coherent and fragmented saves. Keep the Forgotten Garden as a placeholder until the next milestone.
+- Preserve a completable route for coherent and fragmented saves. Keep the Final Room as a placeholder until its milestone.

@@ -7,7 +7,7 @@ import { Interactable, InteractionRoot, type InteractionInfo } from './interacti
 import { Movement, type MovementBlocker, type MovementGate } from './StationScene'
 import { StillnessTrigger } from './StillnessTrigger'
 import { SceneTransition } from './SceneTransition'
-import { proceduralSound } from './audio'
+import { proceduralSound, readAudioPreferences, writeAudioPreferences } from './audio'
 import { readProgress, writeProgress, discoverHouseClue, canSolvePhotoTimeline, canCompleteHouse, PHOTO_CHRONOLOGY, triggerMemoryRipple, houseExitAccess, type GameProgress, type HouseRoom, type PhotoId } from './narrativeState'
 import { surfaceTexture } from './textures'
 import './house.css'
@@ -240,7 +240,7 @@ export function AbandonedHouseExperience({onExit,onAdvance}:Props) {
   const [journalOpen,setJournalOpen]=useState(false),[dialog,setDialog]=useState<{title:string;text:string}|null>(null)
   const [puzzleOpen,setPuzzleOpen]=useState(false),[puzzleOrder,setPuzzleOrder]=useState<PhotoId[]>(['summer-2001','summer-1998','birthday-2000']),[puzzleFeedback,setPuzzleFeedback]=useState('')
   const [memorySequence,setMemorySequence]=useState(false),[whisper,setWhisper]=useState(false),[active,setActive]=useState<InteractionInfo|null>(null)
-  const [transitioning,setTransitioning]=useState(false),[cityReady,setCityReady]=useState(false),[muted,setMuted]=useState(false),[volume,setVolume]=useState(.34)
+  const [transitioning,setTransitioning]=useState(false),[cityReady,setCityReady]=useState(false),[muted,setMuted]=useState(()=>readAudioPreferences().muted),[volume,setVolume]=useState(()=>readAudioPreferences().volume)
   const screen=useRef<HTMLDivElement>(null),audio=useRef<{wind:Howl;rail:Howl;step:Howl;whisper:Howl;memory:Howl}|null>(null)
   const clueIds=progress.houseClues
   const photos=PHOTO_CHRONOLOGY.map(id=>'photo-'+id)
@@ -292,7 +292,7 @@ export function AbandonedHouseExperience({onExit,onAdvance}:Props) {
   useEffect(()=>{
     const key=(event:KeyboardEvent)=>{
       if(event.code==='KeyJ'&&!event.repeat){event.preventDefault();setDialog(null);if(!journalOpen)document.exitPointerLock?.();setJournalOpen(open=>!open)}
-      if(event.code==='KeyM'&&!event.repeat)setMuted(value=>{Howler.mute(!value);return !value})
+      if(event.code==='KeyM'&&!event.repeat)setMuted(value=>{const next=!value;writeAudioPreferences({muted:next});Howler.mute(next);return next})
       if(event.code==='KeyE'&&dialog){event.preventDefault();setDialog(null)}
     }
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)
@@ -304,8 +304,8 @@ export function AbandonedHouseExperience({onExit,onAdvance}:Props) {
       setProgress(saved);setPuzzleOpen(false);setMemorySequence(true);audio.current?.memory.play();setPuzzleFeedback('')
     }else setPuzzleFeedback('The moments still feel out of order. Look again at the dates and the note on the board.')
   }
-  const setVolumeValue=(value:number)=>{setVolume(value);Howler.volume(value)}
-  const setMuteValue=(value:boolean)=>{setMuted(value);Howler.mute(value)}
+  const setVolumeValue=(value:number)=>{setVolume(value);writeAudioPreferences({volume:value});Howler.volume(value)}
+  const setMuteValue=(value:boolean)=>{setMuted(value);writeAudioPreferences({muted:value});Howler.mute(value)}
   const houseRoutes=houseExitAccess(progress.memoryPath,progress.memoryPath!=='unresolved')
   const gates:MovementGate[]=[{minX:-1.9,maxX:1.9,z:-5,open:bedroomOpen},{minX:-4.8,maxX:2.8,z:-13.9,open:houseRoutes.familiar},{minX:4.8,maxX:8.2,z:-13.9,open:houseRoutes.side}]
   return <div id="game-screen" className="station-screen house-screen" ref={screen}>
