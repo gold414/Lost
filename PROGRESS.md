@@ -1,67 +1,42 @@
-# LOST — Progress
+﻿# LOST - Progress
 
-## Current milestone — Milestone 3: Abandoned House
+## Current milestone - Milestone 5: The Forgotten Garden
 
-- [x] Add a walkable three-room house with warm light, dusty air, aged wood, wallpaper, curtains, books, frames, toys, furniture, and photo props
-- [x] Reuse the first-person controller, pointer lock, movement smoothing, head bob, collision, interaction registry, pause, and scene fade
-- [x] Add the paper boat, unfinished drawing, three photographs, stopped 4:15 clock, changing letter, and subtle mirror clue
-- [x] Add a three-photo chronological arrangement puzzle; all photos are required before submission
-- [x] Persist clue discoveries, puzzle completion, stillness memory, room checkpoint, player position, and scene for Continue
-- [x] Add a five-second stillness trigger with original whisper effect and subtitle
-- [x] Gate the Endless City doorway on the essential house clues and puzzle
-- [x] Preserve the Station journal entries and connect the chapter route
-- [x] Add focused save restoration and photo-order tests
-- [x] Run production build and focused tests
-- [ ] Live browser playthrough (not available in this environment)
+- [x] Read project instructions, design/progress notes, README, source, tests, and original LOST.pptx
+- [x] Verify active branch `feature/domino-protocol`; workspace was clean before implementation
+- [x] Replace Garden placeholder with lazy-loaded first-person 3D procedural environment
+- [x] Add entrance gate, overgrown paths, instanced grass and flowers, swaying trees, bench, pond/reflections, swing, floating glass fragments, recurring boat, central tree, and Final Room arch
+- [x] Preserve Memory Ripple path and create collision-gated familiar/quiet Garden routes with separate hedged lanes
+- [x] Add three contextual glass-memory interactions and path-specific reconstruction orders
+- [x] Require pond investigation and five seconds of stillness to recover the fragmented-path photograph
+- [x] Gate the memory tree on puzzle completion; record its activation, warm the Garden, and unlock the physical Final Room entrance
+- [x] Save Garden clues, fragment discoveries, stillness, puzzle/tree state, route, and position for Continue
+- [x] Preserve mute and volume preferences across chapters; add procedural wind, leaves, birds, water, footsteps, whisper, and memory tones
+- [x] Add the Final Room transition placeholder without implementing the ending
+- [x] Add tests for Garden routes, requirements, clue/puzzle/tree/final unlock, persistence, legacy saves, and audio preferences
+- [x] Update README, design, progress, and project instructions
+- [ ] Live browser playthrough of both Garden routes (computer-use runtime failed to initialize)
 
-Three pure tests pass. The production build passes. The house has no sourced external assets: surfaces, photographs, and audio are generated locally. The Abandoned House is playable; the Endless City remains a transition placeholder. Live pointer-lock and room progression were not exercised in a browser.
+Verification: `npm.cmd test` passed 11/11; `npm.cmd run build` passed. Vite still warns about the existing Station chunk (about 1.07 MB minified / 303 KB gzip). The Garden chapter chunk is about 29 KB minified / 9.4 KB gzip. Browser pointer-lock and end-to-end route progression remain unverified; the `node_repl` computer-use helper exited during initialization with a Windows sandbox setup error. Models, textures, particles, and ambience are procedural; no licensed external assets were downloaded. The Final Room remains a placeholder.
 
-## Completed milestone — Milestone 2: The Station
+## Completed milestone - Milestone 4: Endless City and the Memory Ripple
 
-- [x] Add procedural concrete, brick, rust, and wood surface maps with weathering details
-- [x] Improve roof structure, rails, platform edge, station boards, and found environmental traces
-- [x] Add eased acceleration, head bob, and collision against the station's boundaries, pillars, benches, and locked gate
-- [x] Add a new-game fade and atmospheric introduction to the Little Wanderer
-- [x] Add E-key interactions for the unsigned letter, paper boat, wall message, stopped local-hour clock, and exit
-- [x] Add reusable proximity interaction registry and scene transition component
-- [x] Add J-key persistent clue journal; opening it releases pointer lock and stops movement
-- [x] Add original procedural wind, rail, and footstep audio through Howler.js with mute and volume controls
-- [x] Gate the Abandoned House transition behind all four station clues
-- [x] Run the production build successfully
-- [ ] Live browser interaction test (computer-use helper failed to initialize)
+Added the typed, idempotent Memory Ripple engine; coherent/fragmented House and City collision routes and puzzle requirements; persistent path history; and the playable Endless City with streets, buildings, crossings, shelter, benches, lamps, rain, fog, animated silhouettes, journal clues, stillness, audio, and a Garden transition. Seven focused tests and a production build passed at that milestone. Live browser playthrough was unavailable.
 
-No external art or audio assets were present. Station textures and sounds are original procedural assets, so no third-party asset licenses were introduced. At that milestone, the Abandoned House was a transition placeholder; Milestone 3 implements it below.
+## Completed milestone - Milestone 3: Abandoned House
 
-## Completed milestone — Real-time 3D foundation
+Added the walkable hallway, living room, and bedroom; warm atmosphere; boat, drawing, photos, clock, shifting letter, mirror, stillness whisper, chronological photo puzzle, journal, checkpoints, and City transition. Reuses shared first-person movement, collision, interactions, pause, audio, and scene transitions.
 
-- [x] Preserve the React title menu and local save flag
-- [x] Replace the active gameplay view with a React Three Fiber first-person station
-- [x] Add WASD movement, pointer-lock mouse look, smoothing, and basic collision
-- [x] Build procedural tracks, platforms, roof, walls, pillars, benches, and lanterns
-- [x] Add blue-grey fog, warm lighting, and real-time shadows
-- [x] Add the unsigned letter, E interaction, diegetic time, and minimal controls
-- [x] Add Escape pause and responsive full-window rendering
-- [x] Install Three.js, React Three Fiber, and Drei; refresh the lockfile
-- [x] Run the production build and resolve any errors
+## Completed milestone - Milestone 2: The Station
 
-Production build passed. The Three.js runtime produces a large rendering bundle, so the station view is lazy-loaded and the title menu stays lightweight.
+Added weathered procedural materials and set pieces, eased movement/head bob, collision, opening sequence, four clue interactions, persistent journal, local-time clock, synthesized Howler ambience/steps, and gated House progression.
 
-The station uses procedural geometry, organized for GLTF/GLB model and texture replacement. Howler.js remains available for authored ambience. LOST.pptx is preserved and remains the source for the paper-boat clue, stillness mechanic, time synchronization, and emotional reveal.
+## Completed milestone - Real-time 3D foundation
 
-## Previous milestone — 2D foundation
-## Milestone 1
-- [x] Inspect workspace and check available tools
-- [x] Create React + Vite + TypeScript project structure
-- [x] Add Phaser 3 and Howler.js dependencies
-- [x] Add project instructions and concise design notes
-- [x] Implement cinematic title screen with New Game / Continue
-- [x] Add a Phaser scene with keyboard movement and listening prompt
-- [x] Verify dependency installation and production build
+React/Vite/TypeScript, Three.js/R3F/Drei first-person controls, procedural station, pointer lock, pause, title menu, and local saves replaced the earlier Phaser prototype.
 
 ## Notes
-- LOST.pptx was present and its slide text was extracted successfully using PowerShell ZIP/XML support.
-- The deck's defining details are reflected in GAME_DESIGN.md: unsigned letter, recurring clues, stillness, local-time clock, and local story flags/checkpoints.
-- Title and first-scene visuals use CSS and Phaser primitives; no external art or audio assets are included yet.
-- Howler.js is installed for upcoming reactive ambience; no audio assets are supplied in this milestone, so the title menu labels sound as coming soon.
 
-Verification run for this milestone: `npm.cmd test` passed (3/3); `npm.cmd run build` passed (TypeScript and Vite). Vite reports the existing Three.js StationScene chunk at about 1.07 MB minified (302 KB gzip); this is a performance follow-up, not a build failure. No live browser playthrough was available, so pointer-lock behavior and end-to-end transitions still need hands-on verification.
+- `LOST.pptx` remains present and is the original story reference; do not commit it.
+- Domino Protocol implementation began after the official 3:00 PM reveal.
+- No commit, push, merge, or deployment has been performed.

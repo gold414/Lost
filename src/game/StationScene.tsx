@@ -4,7 +4,7 @@ import { PointerLockControls, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { Howl, Howler } from 'howler'
 import { Interactable, InteractionRoot, type InteractionInfo } from './interaction'
-import { proceduralSound } from './audio'
+import { proceduralSound, readAudioPreferences, writeAudioPreferences } from './audio'
 import { SceneTransition } from './SceneTransition'
 import { surfaceTexture } from './textures'
 import './station.css'
@@ -213,7 +213,7 @@ export function StationExperience({ onExit, onAdvance, fresh = false }: Props) {
   const [active,setActive]=useState<InteractionInfo|null>(null)
   const [discovered,setDiscovered]=useState<ClueId[]>(readClues)
   const [time,setTime]=useState(stationTime), [hour,setHour]=useState(()=>new Date().getHours())
-  const [muted,setMuted]=useState(false), [volume,setVolume]=useState(0.34)
+  const [muted,setMuted]=useState(()=>readAudioPreferences().muted), [volume,setVolume]=useState(()=>readAudioPreferences().volume)
   const [transitioning,setTransitioning]=useState(false), [nextChapter,setNextChapter]=useState(false)
   const screen=useRef<HTMLDivElement>(null)
   const audio=useRef<{wind:Howl;rail:Howl;step:Howl}|null>(null)
@@ -225,8 +225,8 @@ export function StationExperience({ onExit, onAdvance, fresh = false }: Props) {
       audio.current.wind.play();audio.current.rail.play()
     }else if(!audio.current.wind.playing()){audio.current.wind.play();audio.current.rail.play()}
   },[])
-  const setGameVolume=(value:number)=>{setVolume(value);Howler.volume(value)}
-  const setGameMute=(value:boolean)=>{setMuted(value);Howler.mute(value)}
+  const setGameVolume=(value:number)=>{setVolume(value);writeAudioPreferences({volume:value});Howler.volume(value)}
+  const setGameMute=(value:boolean)=>{setMuted(value);writeAudioPreferences({muted:value});Howler.mute(value)}
   const onUnlock=useCallback(()=>{setLocked(false);setPaused(true)},[])
   const onLock=useCallback(()=>{setLocked(true);setPaused(false)},[])
   const begin=()=>{
