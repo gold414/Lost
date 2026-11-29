@@ -18,4 +18,7 @@
 - Run `npm test` and `npm run build` after narrative/save changes when dependencies are available.
 - The Domino Protocol Memory Ripple must stay deterministic and idempotent in `src/game/narrativeState.ts`; test both branches and save migration with `npm test`.
 - A consequence path must change actual `MovementGate` accessibility and puzzle conditions in both House and City; never implement path variation as presentation alone.
-- Preserve a completable route for coherent and fragmented saves. Keep the Final Room as a placeholder until its milestone.
+- Preserve a completable route for coherent and fragmented saves. The Final Room is playable; gate entry on Garden memory reconstruction and tree activation.
+- Keep ending state in `lost-progress-v1`: four converged chapter memories, Final Room stillness/restoration, identity reveal, and one emotional ending choice. Never mutate the established Memory Ripple path from ending code.
+- Store optional keepsake text only in this browser under a separate key; do not transmit it. Offer download and delete controls.
+- Keep chapter audio gesture-started and clean it up on scene unmount; release pointer lock when entering journal, ending, or title screens.

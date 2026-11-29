@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readAudioPreferences, writeAudioPreferences } from '../src/game/audio.ts'
-import { activateGardenTree, canEnterFinalRoom, canSolveGardenPuzzle, canSolvePhotoTimeline, canCompleteCity, canCompleteHouse, cityRouteAccess, houseExitAccess, gardenMemoryOrder, gardenRouteAccess, discoverGardenFragment, continueScene, decodeProgress, readProgress, writeProgress, triggerMemoryRipple, GARDEN_FRAGMENTS, PHOTO_CHRONOLOGY } from '../src/game/narrativeState.ts'
+import { activateGardenTree, canEnterFinalRoom, canSolveGardenPuzzle, canSolvePhotoTimeline, canCompleteCity, canCompleteHouse, cityRouteAccess, houseExitAccess, gardenMemoryOrder, gardenRouteAccess, discoverGardenFragment, continueScene, decodeProgress, readProgress, writeProgress, triggerMemoryRipple, GARDEN_FRAGMENTS, PHOTO_CHRONOLOGY, FINAL_MEMORY_IDS, discoverFinalMemory, canRestoreFinalMemory, canRevealIdentity, revealIdentity, chooseEnding, endingText } from '../src/game/narrativeState.ts'
 
 function memoryStorage(initial = {}) {
   const values = new Map(Object.entries(initial))
@@ -150,9 +150,76 @@ test('Garden checkpoint and memory history survive reload; older City saves rema
   assert.deepEqual(restored.position,[6.2,1.68,-17])
   assert.deepEqual(restored.gardenFragments,['garden-boat','garden-drawing','garden-photo'])
   assert.equal(canEnterFinalRoom(restored),true)
-  assert.equal(continueScene(decodeProgress(JSON.stringify({scene:'final-room'})),null),'final-room')
+  assert.equal(continueScene(decodeProgress(JSON.stringify({scene:'final-room'})),null),'garden')
+  assert.equal(continueScene(restored,null),'garden')
   const old=decodeProgress(JSON.stringify({scene:'city',memoryPath:'fragmented',cityPuzzleSolved:true}))
   assert.equal(old.memoryPath,'fragmented')
   assert.deepEqual(old.gardenClues,[])
   assert.equal(old.gardenTreeAwakened,false)
+})
+
+test('Final Room entry stays gated by the Garden convergence and both Ripple paths initialize safely',()=>{
+  const coherent={...decodeProgress(null),memoryPath:'coherent',scene:'final-room'}
+  const fragmented={...decodeProgress(null),memoryPath:'fragmented',scene:'final-room'}
+  assert.equal(canEnterFinalRoom(coherent),false)
+  assert.equal(canEnterFinalRoom(fragmented),false)
+  assert.deepEqual(coherent.finalMemories,[])
+  assert.equal(coherent.finalMemoryRestored,false)
+  const gate={...fragmented,gardenMemoriesSolved:true,gardenTreeAwakened:true}
+  assert.equal(canEnterFinalRoom(gate),true)
+})
+
+test('Final convergence records the four chapter memories once and coherence can reveal after stillness',()=>{
+  let p={...decodeProgress(null),scene:'final-room',memoryPath:'coherent',finalStillnessHeard:true}
+  for(const id of FINAL_MEMORY_IDS)p=discoverFinalMemory(p,id)
+  p=discoverFinalMemory(p,'station')
+  assert.equal(p.finalMemories.length,4)
+  assert.equal(canRevealIdentity(p),true)
+  const result=revealIdentity(p)
+  assert.equal(result.changed,true)
+  assert.equal(revealIdentity(result.progress).changed,false)
+})
+
+test('fragmented path needs gathered memories, stillness, and a separate restoration action before revelation',()=>{
+  let p={...decodeProgress(null),scene:'final-room',memoryPath:'fragmented',finalStillnessHeard:true}
+  for(const id of FINAL_MEMORY_IDS)p=discoverFinalMemory(p,id)
+  assert.equal(canRestoreFinalMemory(p),true)
+  assert.equal(canRevealIdentity(p),false)
+  const restored={...p,finalMemoryRestored:true}
+  assert.equal(canRevealIdentity(restored),true)
+  assert.equal(canRevealIdentity({...restored,finalStillnessHeard:false}),false)
+})
+
+test('all three emotional endings are reachable, distinct, idempotent, and do not change Ripple path',()=>{
+  const endings=['carry-forward','make-peace','stay-longer']
+  const base={...decodeProgress(null),memoryPath:'fragmented',finalRevealed:true}
+  const texts=endings.map(choice=>endingText(choice))
+  assert.equal(new Set(texts).size,3)
+  for(const choice of endings){
+    const picked=chooseEnding(base,choice)
+    assert.equal(picked.changed,true)
+    assert.equal(picked.progress.endingChoice,choice)
+    assert.equal(picked.progress.memoryPath,'fragmented')
+    assert.equal(chooseEnding(picked.progress,'carry-forward').changed,false)
+  }
+  assert.equal(chooseEnding({...base,finalRevealed:false},'stay-longer').changed,false)
+})
+
+test('Final Room memories, restoration, reveal and ending choice persist and tolerate old saves',()=>{
+  const storage=memoryStorage()
+  const saved=writeProgress({scene:'final-room',memoryPath:'fragmented',gardenMemoriesSolved:true,gardenTreeAwakened:true,finalMemories:[...FINAL_MEMORY_IDS],finalStillnessHeard:true,finalMemoryRestored:true,finalRevealed:true,endingChoice:'make-peace',position:[1.2,1.68,-2]},storage)
+  const restored=readProgress(storage)
+  assert.equal(restored.scene,'final-room')
+  assert.deepEqual(restored.finalMemories,[...FINAL_MEMORY_IDS])
+  assert.equal(restored.finalMemoryRestored,true)
+  assert.equal(restored.finalRevealed,true)
+  assert.equal(restored.endingChoice,'make-peace')
+  assert.deepEqual(restored.position,[1.2,1.68,-2])
+  assert.equal(continueScene(restored,null),'final-room')
+  assert.equal(saved.memoryPath,'fragmented')
+  const legacy=decodeProgress(JSON.stringify({scene:'final-room',memoryPath:'fragmented',gardenTreeAwakened:true}))
+  assert.deepEqual(legacy.finalMemories,[])
+  assert.equal(legacy.endingChoice,null)
+  assert.equal(legacy.finalRevealed,false)
+  assert.equal(continueScene(legacy,null),'garden')
 })
