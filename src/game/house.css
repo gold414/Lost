@@ -1,0 +1,38 @@
+@import './station.css';
+.house-screen{background:#aa916d;color:#eee3cd}
+.house-time{position:absolute;top:23px;right:29px;text-align:right;color:#f1dcb3;text-shadow:0 1px 8px #44331b;font:10px 'DM Mono',monospace;letter-spacing:.14em}
+.house-time small{display:block;margin-top:5px;color:#e2d2b4;font-size:8px;letter-spacing:.18em}
+.house-screen .station-bottom{background:#261f17a3;border-color:#f0dfbd35}
+.house-screen .reticle{color:#f0d8a5;text-shadow:0 0 9px #382817}
+.house-entry{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%)}
+.timeline-overlay{position:absolute;z-index:8;inset:0;display:grid;place-items:center;padding:16px;background:#1f190fe0;backdrop-filter:blur(7px)}
+.timeline-card{width:min(720px,calc(100vw - 30px));max-height:90svh;overflow:auto;padding:clamp(22px,4.5vw,42px);background:#e0d2b6;color:#39332c;box-shadow:0 25px 90px #140f09aa}
+.timeline-card>.eyebrow{color:#8f7048}
+.timeline-card h2{font:400 clamp(25px,4vw,39px)/1.2 'Playfair Display',Georgia,serif;margin:0 0 12px}
+.timeline-hint{max-width:590px;color:#63594b;font:14px/1.65 'DM Sans',sans-serif}
+.timeline-card ol{list-style:none;padding:0;margin:19px 0}
+.timeline-card li{display:grid;grid-template-columns:100px minmax(0,1fr) 62px;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid #76654c45}
+.timeline-card li b{display:block;color:#483c2e;font:500 16px 'Playfair Display',Georgia,serif}
+.timeline-card li small{display:block;margin:4px 0;color:#967b56;font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.timeline-card li p{margin:0;color:#6c6254;font:12px/1.45 'DM Sans',sans-serif}
+.photo-thumb{height:64px;border:5px solid #786344;box-shadow:0 2px 4px #0003;background:linear-gradient(#b8a078 45%,#67624f 46%)}
+.photo-thumb[data-kind=house]{background:linear-gradient(145deg,transparent 45%,#786448 46% 72%,transparent 73%),linear-gradient(#b6a07d 52%,#66705c 53%)}
+.photo-thumb[data-kind=cake]{background:radial-gradient(ellipse at 50% 70%,#ead8b3 0 17%,transparent 18%),linear-gradient(#c8ad7e 50%,#736249 51%)}
+.photo-thumb[data-kind=garden]{background:radial-gradient(ellipse at 20% 70%,#4f6249 0 20%,transparent 21%),linear-gradient(#d2b785 50%,#53614a 51%)}
+.order-buttons{display:grid;gap:5px}
+.order-buttons button{width:28px;height:28px;border:1px solid #8b795e77;background:#f3ead6;color:#504435;font:16px Georgia,serif;cursor:pointer}
+.order-buttons button:disabled{opacity:.35;cursor:default}
+.timeline-card footer{display:flex;justify-content:flex-end;gap:10px;margin:14px 0}
+.timeline-card footer .primary-button,.timeline-card footer .secondary-button{min-width:170px;padding:13px 15px;font-size:9px}
+.timeline-card>small{display:block;text-align:right;color:#887b67;font:9px 'DM Mono',monospace}
+.puzzle-feedback{padding:10px 12px;background:#8f563c17;border-left:2px solid #a36245;color:#83513d;font:12px/1.5 'DM Sans',sans-serif}
+.memory-sequence,.house-next{position:absolute;z-index:9;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:10vw;background:linear-gradient(110deg,#21190ceF,#4b371cbb 62%,#715a2d77);color:#f3e5ca}
+.memory-sequence .eyebrow,.house-next .eyebrow{color:#d9bd83}
+.memory-sequence h2,.house-next h2{max-width:680px;margin:5px 0 16px;font:400 clamp(34px,6vw,64px)/1.18 'Playfair Display',Georgia,serif}
+.memory-sequence p:not(.eyebrow),.house-next p:not(.eyebrow){max-width:570px;color:#ecdfc8;font:300 16px/1.8 'DM Sans',sans-serif}
+.memory-sequence small,.house-next small{margin:13px 0 25px;color:#d2c2a4;font:9px 'DM Mono',monospace;letter-spacing:.1em}
+.memory-sequence .primary-button,.house-next .primary-button{min-width:220px}
+.whisper-subtitle{position:absolute;z-index:5;left:50%;bottom:75px;transform:translateX(-50%);width:min(720px,calc(100vw - 32px));text-align:center;pointer-events:none;animation:whisper-in .4s ease both}
+.whisper-subtitle span{display:inline-block;padding:12px 20px;background:#241c12a8;color:#f5e8cd;text-shadow:0 1px 6px #000;font:italic 17px/1.45 'Playfair Display',Georgia,serif;letter-spacing:.025em}
+@keyframes whisper-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:600px){.house-time{top:13px;right:14px;font-size:8px}.timeline-card li{grid-template-columns:68px minmax(0,1fr) 54px;gap:10px}.photo-thumb{height:52px}.timeline-card li p{font-size:10px}.timeline-card li b{font-size:14px}.timeline-card footer .primary-button,.timeline-card footer .secondary-button{min-width:0;flex:1}.whisper-subtitle{bottom:62px}.whisper-subtitle span{font-size:14px}}

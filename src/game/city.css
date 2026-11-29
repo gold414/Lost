@@ -1,0 +1,5 @@
+.city-placeholder{height:100svh;min-height:520px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:10vw;color:#eff0ec;background:radial-gradient(ellipse at 70% 42%,#e4e2db 0%,#c8c8c6 27%,#6d7274 63%,#23282d 100%);font-family:'DM Sans',sans-serif}
+.city-placeholder .eyebrow{color:#e9e3cf;font:10px 'DM Mono',monospace;letter-spacing:.18em}
+.city-placeholder h1{margin:8px 0 20px;font:400 clamp(44px,8vw,92px) 'Playfair Display',Georgia,serif;text-shadow:0 3px 28px #0006}
+.city-placeholder p:not(.eyebrow){max-width:520px;color:#f3f0e9;font:300 16px/1.8 'DM Sans',sans-serif;text-shadow:0 1px 8px #222}
+.city-placeholder button{margin-top:20px}
