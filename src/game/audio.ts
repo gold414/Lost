@@ -1,10 +1,10 @@
-type SoundType = 'wind' | 'rail' | 'step' | 'house' | 'whisper' | 'memory' | 'wood-step'
+type SoundType = 'wind' | 'rail' | 'step' | 'house' | 'whisper' | 'memory' | 'wood-step' | 'city' | 'crowd'
 const urls=new Map<SoundType,string>()
 
 /** Original synthesized ambience and footstep wavs; no third-party recordings. */
 export function proceduralSound(type: SoundType) {
   const cached=urls.get(type);if(cached)return cached
-  const rate=11025,seconds=type==='step'?.22:type==='wood-step'?.3:type==='memory'?1.8:type==='whisper'?2.6:4,samples=Math.floor(rate*seconds),buffer=new ArrayBuffer(44+samples*2),view=new DataView(buffer)
+  const rate=11025,seconds=type==='step'?.22:type==='wood-step'?.3:type==='memory'?1.8:type==='whisper'?2.6:type==='crowd'?3:4,samples=Math.floor(rate*seconds),buffer=new ArrayBuffer(44+samples*2),view=new DataView(buffer)
   const tag=(offset:number,value:string)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))}
   tag(0,'RIFF');view.setUint32(4,36+samples*2,true);tag(8,'WAVE');tag(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);tag(36,'data');view.setUint32(40,samples*2,true)
   let seed=type==='wind'?13579:type==='rail'?24681:4567,filtered=0
@@ -15,6 +15,8 @@ export function proceduralSound(type: SoundType) {
     else if(type==='rail')value=Math.sin(2*Math.PI*54*t)*.34+Math.sin(2*Math.PI*57*t)*.28+Math.sin(2*Math.PI*111*t)*.08+noise*.025
     else if(type==='memory'){const fade=Math.pow(Math.max(0,1-t/seconds),1.8);value=(Math.sin(2*Math.PI*392*t)*.42+Math.sin(2*Math.PI*523*t)*.2)*fade}
     else if(type==='whisper'){filtered=filtered*.91+noise*.09;const envelope=Math.sin(Math.PI*t/seconds);value=(filtered*.48+Math.sin(2*Math.PI*(182+18*Math.sin(t*2))*t)*.08)*Math.max(0,envelope)}
+    else if(type==='city'){filtered=filtered*.97+noise*.03;value=filtered*.35+Math.sin(2*Math.PI*38*t)*.12+Math.sin(2*Math.PI*61*t)*.08+Math.sin(2*Math.PI*(130+8*Math.sin(t*.6))*t)*.025}
+    else if(type==='crowd'){filtered=filtered*.82+noise*.18;value=(filtered*.2+Math.sin(2*Math.PI*(240+35*Math.sin(t*1.6))*t)*.04)*(.55+.45*Math.sin(t*2.1))}
     else if(type==='wood-step'){const envelope=Math.pow(1-t/seconds,5);value=(Math.sin(2*Math.PI*68*t)*.45+Math.sin(2*Math.PI*240*t)*.16+noise*.25)*envelope}
     else value=(Math.sin(2*Math.PI*72*t)*.62+noise*.34)*Math.pow(1-t/seconds,5)
     if(type!=='step'&&type!=='wood-step'&&type!=='memory'&&type!=='whisper')value*=Math.max(0,Math.min(1,t*12,(seconds-t)*12))

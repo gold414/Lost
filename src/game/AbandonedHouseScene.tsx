@@ -8,7 +8,7 @@ import { Movement, type MovementBlocker, type MovementGate } from './StationScen
 import { StillnessTrigger } from './StillnessTrigger'
 import { SceneTransition } from './SceneTransition'
 import { proceduralSound } from './audio'
-import { readProgress, writeProgress, discoverHouseClue, canSolvePhotoTimeline, PHOTO_CHRONOLOGY, type GameProgress, type HouseRoom, type PhotoId } from './narrativeState'
+import { readProgress, writeProgress, discoverHouseClue, canSolvePhotoTimeline, canCompleteHouse, PHOTO_CHRONOLOGY, triggerMemoryRipple, houseExitAccess, type GameProgress, type HouseRoom, type PhotoId } from './narrativeState'
 import { surfaceTexture } from './textures'
 import './house.css'
 
@@ -29,6 +29,7 @@ const HOUSE_CLUE_TEXT: Record<string,{title:string;text:string}> = {
   'bedroom-mirror': {title:'The mirror',text:'For a blink, a smaller outline stands where your reflection should be. Its face blurs in the glass. A paper boat is held carefully in both hands.'},
   'stillness-memory': {title:'A moment of stillness',text:'A child’s whisper rises from the quiet room: “I thought if I stayed very quiet, someone would come back.”'},
 }
+HOUSE_CLUE_TEXT['central-memory']={title:'The small music box',text:'Its little tune cannot find the final note. The house seems to change around what you remember.'}
 const HOUSE_BLOCKERS: MovementBlocker[] = [
   {x:-6,z:6,halfX:4.1,halfZ:.22},{x:6,z:6,halfX:4.1,halfZ:.22},
   {x:-6,z:-5,halfX:4.1,halfZ:.22},{x:6,z:-5,halfX:4.1,halfZ:.22},
@@ -70,17 +71,20 @@ function DustMotes() {
   useFrame((_,dt)=>{if(points.current)points.current.rotation.y+=dt*.003})
   return <points ref={points}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]}/></bufferGeometry><pointsMaterial color="#f0d49b" size={.035} transparent opacity={.42} depthWrite={false}/></points>
 }
-function HouseArchitecture({photosSolved,exitUnlocked}:{photosSolved:boolean;exitUnlocked:boolean}) {
+function HouseArchitecture({bedroomOpen,memoryPath}:{bedroomOpen:boolean;memoryPath:GameProgress['memoryPath']}) {
   return <group>
     <mesh position={[0,-.16,0]} receiveShadow><boxGeometry args={[20,.32,30]}/><meshStandardMaterial color="#9a7954" map={surfaceTexture('wood')} roughness={.95} bumpMap={surfaceTexture('wood')} bumpScale={.025}/></mesh>
     <mesh position={[0,4.1,0]} receiveShadow><boxGeometry args={[20,.35,30]}/><meshStandardMaterial color="#81796a" map={surfaceTexture('wallpaper')} roughness={.98}/></mesh>
     <Wall position={[-10,2,0]} size={[.4,4,30]}/><Wall position={[10,2,0]} size={[.4,4,30]}/>
     {[-7.4,7.4].map(x=><Wall key={'entry'+x} position={[x,2,15]} size={[5.2,4,.4]}/>)}
-    {[-7.4,7.4].map(x=><Wall key={'exit'+x} position={[x,2,-15]} size={[5.2,4,.4]}/>)}
+    <Wall position={[-7.4,2,-15]} size={[5.2,4,.4]}/><Wall position={[3.8,2,-15]} size={[2,4,.4]}/><Wall position={[9.1,2,-15]} size={[1.8,4,.4]}/>
     <Wall position={[0,3.3,15]} size={[4.8,1.4,.4]}/><Wall position={[0,3.3,-15]} size={[4.8,1.4,.4]}/>
     {[-6,6].map(x=><Wall key={'hall'+x} position={[x,1.5,6]} size={[8,3,.28]} brick/>)}
     {[-6,6].map(x=><Wall key={'bedroom'+x} position={[x,1.5,-5]} size={[8,3,.28]} brick/>)}
-    <DoorFrame z={6}/><DoorFrame z={-5} locked={!photosSolved}/><DoorFrame z={-14} locked={!exitUnlocked}/>
+    <DoorFrame z={6}/><DoorFrame z={-5} locked={!bedroomOpen}/><DoorFrame z={-14} locked={memoryPath!=='coherent'}/>
+    <group position={[6.5,0,-15]}><mesh position={[-.9,1.45,0]} castShadow><boxGeometry args={[.18,2.9,.32]}/><meshStandardMaterial color="#70573e" map={surfaceTexture('wood')}/></mesh><mesh position={[.9,1.45,0]} castShadow><boxGeometry args={[.18,2.9,.32]}/><meshStandardMaterial color="#70573e" map={surfaceTexture('wood')}/></mesh><mesh position={[0,2.92,0]}><boxGeometry args={[2,.2,.35]}/><meshStandardMaterial color="#70573e" map={surfaceTexture('wood')}/></mesh>{memoryPath==='fragmented'&&<Text position={[0,2.45,.05]} fontSize={.17} color="#b7c1be" anchorX="center">THE QUIET WAY</Text>}{memoryPath!=='fragmented'&&Array.from({length:5},(_,i)=><mesh key={i} position={[-.72+i*.36,1.4,.15]}><boxGeometry args={[.06,2.65,.08]}/><meshStandardMaterial color="#4a4439" map={surfaceTexture('rust')} metalness={.5}/></mesh>)}</group>
+    {memoryPath==='coherent'&&<Text position={[0,2.4,-13.72]} fontSize={.22} color="#e6cc92" anchorX="center">THE WAY YOU REMEMBER</Text>}
+    {memoryPath==='fragmented'&&<group position={[7.6,0,-13.8]}><mesh position={[0,1.1,0]}><boxGeometry args={[1.6,2.2,.12]}/><meshStandardMaterial color="#34393a"/></mesh><Text position={[0,1.1,.08]} fontSize={.14} color="#b7c1be" anchorX="center">SIDE DOOR</Text></group>}
     {[-9.6,9.6].map(x=><mesh key={'base'+x} position={[x,.34,0]}><boxGeometry args={[.16,.28,29]}/><meshStandardMaterial color="#745b42" map={surfaceTexture('wood')}/></mesh>)}
     {[-14,6].map(z=><mesh key={'beam'+z} position={[0,3.72,z]} castShadow><boxGeometry args={[19.5,.19,.22]}/><meshStandardMaterial color="#735c43" map={surfaceTexture('wood')}/></mesh>)}
     <Window position={[9.7,0,-10]} side="side"/><Window position={[-9.7,0,-10]} side="side"/>
@@ -206,7 +210,10 @@ function HouseObjects({progress,exitUnlocked}:{progress:GameProgress;exitUnlocke
     <Interactable id="unfinished-drawing" label="Look at the unfinished house drawing" position={[5.45,1.68,-12.4]} radius={2.6}><DrawingModel/></Interactable>
     <Interactable id="personal-letter" label="Read the letter in the drawer" position={[-7.5,1.68,-7.5]} radius={2.8}><LetterModel/></Interactable>
     <Interactable id="bedroom-mirror" label="Look into the bedroom mirror" position={[9.6,1.68,-9.4]} radius={3}><group rotation={[0,-Math.PI/2,0]}><MirrorModel/></group></Interactable>
-    <Interactable id="city-exit" label={exitUnlocked?'Step through the exit':'Try the exit doorway'} position={[0,1.68,-12.9]} radius={3}/>
+    <Interactable id="central-memory" label={progress.memoryPath==='unresolved'?'Listen to the small music box':'Listen to the music box again'} position={[3.8,1.68,-12.2]} radius={2.5}>
+      <group position={[0,-.65,0]}><mesh castShadow><boxGeometry args={[.42,.28,.34]}/><meshStandardMaterial color="#967044" map={surfaceTexture('wood')} metalness={.14} roughness={.65}/></mesh><mesh position={[0,.17,0]}><torusGeometry args={[.14,.035,8,24]}/><meshStandardMaterial color="#d9b56f" emissive="#c18d41" emissiveIntensity={.7}/></mesh></group>
+    </Interactable>
+    <Interactable id="city-exit" label={exitUnlocked?'Step through the exit':'Try the exit doorway'} position={progress.memoryPath==='fragmented'?[7.4,1.68,-12.9]:[0,1.68,-12.9]} radius={3}/>
   </>
 }
 function RoomAndPositionSaver({enabled}:{enabled:boolean}) {
@@ -238,8 +245,8 @@ export function AbandonedHouseExperience({onExit,onAdvance}:Props) {
   const clueIds=progress.houseClues
   const photos=PHOTO_CHRONOLOGY.map(id=>'photo-'+id)
   const photoCount=photos.filter(id=>clueIds.includes(id)).length
-  const exitRequirements=[...photos,'paper-boat','unfinished-drawing','personal-letter','bedroom-mirror','photo-timeline','stillness-memory']
-  const exitUnlocked=progress.photosSolved&&progress.stillnessHeard&&exitRequirements.every(id=>clueIds.includes(id))
+  const bedroomOpen=photoCount===3||progress.photosSolved
+  const exitUnlocked=canCompleteHouse(progress)
   const cameraStart:[number,number,number]=progress.scene==='house'?progress.position:[0,1.68,13]
   useEffect(()=>{writeProgress({scene:'house'});return()=>{audio.current?.wind.unload();audio.current?.rail.unload();audio.current?.step.unload();audio.current?.whisper.unload();audio.current?.memory.unload();Howler.mute(false)}},[])
   const startAudio=useCallback(()=>{
@@ -256,12 +263,20 @@ export function AbandonedHouseExperience({onExit,onAdvance}:Props) {
     if(next!==progress){const saved=writeProgress({houseClues:next.houseClues,scene:'house'});setProgress(saved)}
   },[progress])
   const onInteract=useCallback((id:string)=>{
+    if(id==='central-memory'){
+      if(progress.memoryPath!=='unresolved'){setDialog({title:'A tune, held in the wood',text:progress.memoryPath==='coherent'?'The melody settles. You know which note comes next.':'The melody slips away again. The narrow passage waits beside the room.'});return}
+      const ripple=triggerMemoryRipple(progress)
+      const saved=writeProgress({...ripple.progress,houseClues:[...new Set([...progress.houseClues,'central-memory'])],scene:'house'})
+      setProgress(saved)
+      setDialog({title:ripple.path==='coherent'?'A familiar tune':'A tune in pieces',text:ripple.path==='coherent'?'The melody settles into place. A familiar route opens, and the photographs seem to hold their dates more clearly.':'The melody breaks before it can resolve. A narrow side passage opens; the missing note is somewhere in the quiet.'})
+      audio.current?.memory.play();return
+    }
     if(id==='timeline-board'){
       if(!photos.every(photo=>clueIds.includes(photo))){setDialog({title:'Three empty spaces',text:'The board asks for three moments: the first summer, a birthday, and the summer after. Find all three photographs before arranging them.'});return}
       document.exitPointerLock?.();setPuzzleFeedback('');setPuzzleOpen(true);return
     }
     if(id==='city-exit'){
-      if(!exitUnlocked){setDialog({title:'The doorway remains shut',text:'The room is holding onto something. Find the photographs, the drawing, the letter, and the small reflection. Sit quietly long enough to hear what the house remembers.'});return}
+      if(!exitUnlocked){setDialog({title:'The doorway remains shut',text:'The room is holding onto something. Find the photographs, drawing, letter, mirror, and music box. Sit quietly long enough to hear what the house remembers. If the tune settles, the photographs may fall into order.'});return}
       document.exitPointerLock?.();writeProgress({scene:'city',room:'exit-doorway'});localStorage.setItem('lost-scene-v1','endless-city');audio.current?.wind.fade(0,.02,700);setTransitioning(true);return
     }
     if(id.startsWith('photo-')){const photoId=id.slice(6) as PhotoId;recordClue(id);const item=PHOTO_INFO[photoId];setDialog({title:item.title,text:item.date+' — '+item.note});return}
@@ -291,7 +306,8 @@ export function AbandonedHouseExperience({onExit,onAdvance}:Props) {
   }
   const setVolumeValue=(value:number)=>{setVolume(value);Howler.volume(value)}
   const setMuteValue=(value:boolean)=>{setMuted(value);Howler.mute(value)}
-  const gates:MovementGate[]=[{minX:-1.9,maxX:1.9,z:-5,open:progress.photosSolved},{minX:-1.9,maxX:1.9,z:-13.9,open:exitUnlocked}]
+  const houseRoutes=houseExitAccess(progress.memoryPath,progress.memoryPath!=='unresolved')
+  const gates:MovementGate[]=[{minX:-1.9,maxX:1.9,z:-5,open:bedroomOpen},{minX:-4.8,maxX:2.8,z:-13.9,open:houseRoutes.familiar},{minX:4.8,maxX:8.2,z:-13.9,open:houseRoutes.side}]
   return <div id="game-screen" className="station-screen house-screen" ref={screen}>
     <Canvas shadows dpr={[1,1.5]} camera={{position:cameraStart,fov:73,near:.1,far:70}} gl={{antialias:true,powerPreference:'high-performance'}}>
       <color attach="background" args={['#b6a17c']}/><fog attach="fog" args={['#b5a078',15,43]}/>
@@ -299,7 +315,7 @@ export function AbandonedHouseExperience({onExit,onAdvance}:Props) {
       <directionalLight position={[7,9,-9]} color="#ffdb98" intensity={2.1} castShadow shadow-mapSize={[1536,1536]} shadow-camera-left={-17} shadow-camera-right={17} shadow-camera-top={20} shadow-camera-bottom={-20}/>
       <pointLight position={[7,3,-9]} color="#ffc86e" intensity={17} distance={12} decay={2}/>
       <InteractionRoot enabled={locked&&!journalOpen&&!dialog&&!puzzleOpen&&!memorySequence&&!transitioning} onActive={setActive} onInteract={onInteract}>
-        <HouseArchitecture photosSolved={progress.photosSolved} exitUnlocked={exitUnlocked}/><HouseObjects progress={progress} exitUnlocked={exitUnlocked}/>
+        <HouseArchitecture bedroomOpen={bedroomOpen} memoryPath={progress.memoryPath}/><HouseObjects progress={progress} exitUnlocked={exitUnlocked}/>
         <StillnessTrigger position={[4.15,1.68,-8.75]} radius={1.65} enabled={locked&&!journalOpen&&!dialog&&!puzzleOpen&&!memorySequence&&!progress.stillnessHeard} onTrigger={handleWhisper}/>
         <Movement canWalk={locked&&!journalOpen&&!dialog&&!puzzleOpen&&!memorySequence&&!transitioning} exitUnlocked={exitUnlocked} onFootstep={()=>audio.current?.step.play()} bounds={HOUSE_BOUNDS} blockers={HOUSE_BLOCKERS} gates={gates}/>
         <RoomAndPositionSaver enabled={locked}/>

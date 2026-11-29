@@ -16,3 +16,6 @@
 - Persist scene, room checkpoint, player position, discovered clue IDs, puzzle completion, and stillness memories so Continue can restore safely.
 - Start audio only after a user gesture, and include subtitles for meaningful spoken memories.
 - Run `npm test` and `npm run build` after narrative/save changes when dependencies are available.
+- The Domino Protocol Memory Ripple must stay deterministic and idempotent in `src/game/narrativeState.ts`; test both branches and save migration with `npm test`.
+- A consequence path must change actual `MovementGate` accessibility and puzzle conditions in both House and City; never implement path variation as presentation alone.
+- Preserve a completable route for coherent and fragmented saves. Keep the Forgotten Garden as a placeholder until the next milestone.

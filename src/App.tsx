@@ -4,10 +4,11 @@ import './game/city.css'
 const SAVE_KEY = 'lost-save-v1'
 const StationExperience = lazy(() => import('./game/StationScene').then((module) => ({ default: module.StationExperience })))
 const HouseExperience = lazy(() => import('./game/AbandonedHouseScene').then((module) => ({ default: module.AbandonedHouseExperience })))
+const CityExperience = lazy(() => import('./game/EndlessCityScene').then((module) => ({ default: module.EndlessCityExperience })))
 function GameView({ onExit, fresh, scene, onSceneChange }: { onExit: () => void; fresh: boolean; scene: SceneId; onSceneChange: (scene: SceneId) => void }) {
   return <Suspense fallback={<div className="station-loading">The next room is coming into focus…</div>}>
-    {scene==='house'?<HouseExperience onExit={onExit} onAdvance={()=>onSceneChange('city')}/>:scene==='city'?
-      <main className="city-placeholder"><p className="eyebrow">CHAPTER THREE</p><h1>The Endless City</h1><p>Cold white lights stretch into the distance. The next chapter begins here.</p><button className="primary-button" onClick={onExit}>Return to title</button></main>:
+    {scene==='house'?<HouseExperience onExit={onExit} onAdvance={()=>onSceneChange('city')}/>:scene==='city'?<CityExperience onExit={onExit} onAdvance={()=>onSceneChange('garden')}/>:scene==='garden'?
+      <main className="city-placeholder"><p className="eyebrow">CHAPTER FOUR</p><h1>The Forgotten Garden</h1><p>{localStorage.getItem('lost-progress-v1')?.includes('"memoryPath":"coherent"')?'A familiar path keeps its shape among the trees.':'The quiet you found follows you into the leaves.'}</p><button className="primary-button" onClick={onExit}>Return to title</button></main>:
       <StationExperience onExit={onExit} onAdvance={()=>onSceneChange('house')} fresh={fresh}/>}
   </Suspense>
 }
@@ -19,7 +20,7 @@ export default function App() {
   useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 15_000); return () => window.clearInterval(timer) }, [])
   const start = () => { localStorage.setItem(SAVE_KEY, 'started'); localStorage.removeItem('lost-journal-v1'); localStorage.removeItem('lost-house-journal-v1'); localStorage.removeItem('lost-progress-v1'); localStorage.removeItem('lost-story-v1'); localStorage.removeItem('lost-scene-v1'); writeProgress({scene:'station',room:'entrance-hall',houseClues:[],photosSolved:false,stillnessHeard:false,position:[0,1.68,13]});setGameScene('station');setHasSave(true);setFreshGame(true);setPlaying(true) }
   const continueGame = () => { const scene=continueScene(readProgress(),localStorage.getItem('lost-scene-v1'));setGameScene(scene);setFreshGame(false);setPlaying(true) }
-  const changeScene=(scene:SceneId)=>{setGameScene(scene);writeProgress({scene,room:scene==='house'?'entrance-hall':'exit-doorway',position:[0,1.68,13]});localStorage.setItem('lost-scene-v1',scene==='house'?'abandoned-house':scene==='city'?'endless-city':'station')}
+  const changeScene=(scene:SceneId)=>{setGameScene(scene);writeProgress({scene,room:scene==='house'?'entrance-hall':'exit-doorway',position:[0,1.68,scene==='city'?12:13]});localStorage.setItem('lost-scene-v1',scene==='house'?'abandoned-house':scene==='city'?'endless-city':scene==='garden'?'forgotten-garden':'station')}
   if (playing) return <GameView onExit={() => setPlaying(false)} fresh={freshGame} scene={gameScene} onSceneChange={changeScene}/>
   return <main className="title-screen">
     <div className="grain" /><div className="moon" />
